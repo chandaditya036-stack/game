@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Snake Infinity</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  body {
+    background: black;
+    color: #00ff00;
+    font-family: monospace;
+    text-align: center;
+    margin: 0;
+    padding: 0;
+  }
+  canvas {
+    border: 4px solid #00ff00;
+    background: #000;
+    margin-top: 10px;
+  }
+  .controls {
+    display: grid;
+    grid-template-columns: 60px 60px 60px;
+    gap: 10px;
+    justify-content: center;
+    margin-top: 15px;
+  }
+  button {
+    font-size: 20px;
+    padding: 10px;
+    background: #003300;
+    color: #00ff00;
+    border: 2px solid #00ff00;
+    border-radius: 8px;
+  }
+</style>
+</head>
+
+<body>
+
+<h1>🐍 Snake Infinity</h1>
+<p>Created by Aditya</p>
+
+<canvas id="game" width="360" height="360"></canvas>
+
+<div class="controls">
+  <div></div>
+  <button onclick="setDir('UP')">⬆️</button>
+  <div></div>
+
+  <button onclick="setDir('LEFT')">⬅️</button>
+  <button onclick="restart()">🔄</button>
+  <button onclick="setDir('RIGHT')">➡️</button>
+
+  <div></div>
+  <button onclick="setDir('DOWN')">⬇️</button>
+  <div></div>
+</div>
+
+<p>Keyboard: Arrow Keys | Restart: Enter</p>
+
+<script>
+const canvas = document.getElementById("game");
+const ctx = canvas.getContext("2d");
+
+const box = 20;
+let snake, food, dir, score, speed, game;
+
+function randomFood() {
+  return {
+    x: Math.floor(Math.random() * 18) * box,
+    y: Math.floor(Math.random() * 18) * box
+  };
+}
+
+function init() {
+  snake = [{ x: 9 * box, y: 9 * box }];
+  food = randomFood();
+  dir = "RIGHT";
+  score = 0;
+  speed = 140;
+  clearInterval(game);
+  game = setInterval(draw, speed);
+}
+
+function setDir(d) {
+  if (d === "LEFT" && dir !== "RIGHT") dir = d;
+  if (d === "RIGHT" && dir !== "LEFT") dir = d;
+  if (d === "UP" && dir !== "DOWN") dir = d;
+  if (d === "DOWN" && dir !== "UP") dir = d;
+}
+
+document.addEventListener("keydown", e => {
+  if (e.key === "ArrowLeft") setDir("LEFT");
+  if (e.key === "ArrowRight") setDir("RIGHT");
+  if (e.key === "ArrowUp") setDir("UP");
+  if (e.key === "ArrowDown") setDir("DOWN");
+  if (e.key === "Enter") restart();
+});
+
+function collision(head, body) {
+  return body.some(p => p.x === head.x && p.y === head.y);
+}
+
+function draw() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+  snake.forEach((s, i) => {
+    ctx.fillStyle = i === 0 ? "#00ff00" : "#009900";
+    ctx.fillRect(s.x, s.y, box, box);
+  });
+
+  ctx.fillStyle = "red";
+  ctx.fillRect(food.x, food.y, box, box);
+
+  let head = { ...snake[0] };
+
+  if (dir === "LEFT") head.x -= box;
+  if (dir === "RIGHT") head.x += box;
+  if (dir === "UP") head.y -= box;
+  if (dir === "DOWN") head.y += box;
+
+  if (head.x < 0) head.x = canvas.width - box;
+  if (head.y < 0) head.y = canvas.height - box;
+  if (head.x >= canvas.width) head.x = 0;
+  if (head.y >= canvas.height) head.y = 0;
+
+  if (collision(head, snake)) {
+    clearInterval(game);
+    ctx.fillStyle = "#00ff00";
+    ctx.font = "22px monospace";
+    ctx.fillText("GAME OVER", 110, 170);
+    ctx.fillText("Score: " + score, 120, 200);
+    ctx.fillText("Press Restart", 95, 230);
+    return;
+  }
+
+  if (head.x === food.x && head.y === food.y) {
+    score++;
+    food = randomFood();
+
+    if (score % 5 === 0 && speed > 60) {
+      speed -= 10;
+      clearInterval(game);
+      game = setInterval(draw, speed);
+    }
+  } else {
+    snake.pop();
+  }
+
+  snake.unshift(head);
+
+  ctx.fillStyle = "#00ff00";
+  ctx.font = "16px monospace";
+  ctx.fillText("Score: " + score, 10, 20);
+}
+
+function restart() {
+  init();
+}
+
+init();
+</script>
+
+</body>
+</html>
